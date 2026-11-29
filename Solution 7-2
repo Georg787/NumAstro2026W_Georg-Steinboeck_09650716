@@ -1,0 +1,96 @@
+# Exercise 2 Part A
+
+"""
+First equation: y_prime = v
+Second equation: v_prime+6*v+5*y=10
+
+Backward Euler: y(n+1)=yn+dt*v(n+1)
+=> y(n+1)=yn+dt*v(n+1)
+=> v(n+1)=vn+dt*(10-6*v(n+1)-5*y(n+1))
+
+After rearranging the equations, we get the matrix:
+([1,-dt],[5*dt,1+6*dt])([y(n+1),v(n+1)])=([yn,vn+10*dt])
+
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+dt_values = [0.1,0.5]
+
+def analytical(t):
+    return -0.75*np.exp(-5*t)-1.25*np.exp(-t)+2
+
+def backward_Euler(dt):
+    t=np.arange(0, 5+dt, dt) # time array
+    y = np.full(len(t), np.nan) # dummy array for y to be calculated later
+    v = np.full(len(t), np.nan)
+    y[0] = 0
+    v[0] = 5
+  
+    for i in range(len(t)-1):
+        A = np.array([[1, -dt], [5*dt, 1+6*dt]])
+        b = np.array([y[i], v[i] + 10*dt])
+        y[i+1], v[i+1] = np.linalg.solve(A, b)
+    return t, y
+
+plt.figure(figsize=(9, 5))
+
+for dt in dt_values:
+    t, y = backward_Euler(dt)
+    y_exact = analytical(t)
+    error = np.abs(y-y_exact)
+
+    plt.plot(t, error, label=f"dt = {dt}")
+
+plt.xlabel("Time")
+plt.ylabel("Absolute error")
+plt.title("Backward Euler - Absolute error")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+
+# Exercise 2 Part B
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+dt_values = [0.1,0.5]
+
+def analytical(t):
+    return -0.75*np.exp(-5*t)-1.25*np.exp(-t)+2
+
+def forward_Euler(dt):
+    t=np.arange(0, 5+dt, dt)
+    y = np.full(len(t), np.nan)
+    v = np.full(len(t), np.nan)
+    y[0] = 0
+    v[0] = 5
+    for i in range(len(t)-1):
+        y[i+1] = y[i] + dt*v[i]
+        v[i+1] = v[i] + dt*(10-6*v[i]-5*y[i])
+    return t, y
+
+
+plt.figure(figsize=(9, 5))
+
+for dt in dt_values:
+    t, y = forward_Euler(dt)
+    y_exact = analytical(t)
+    error = np.abs(y-y_exact)
+
+    plt.plot(t, error, label=f"dt = {dt}")
+
+plt.xlabel("Time")
+plt.ylabel("Absolute error")
+plt.title("Forward Euler - Absolute error")
+plt.legend()
+plt.grid()
+plt.show()
+
+print("Forward Euler is unstable for dt=0.5, for dt=0.1 forward Euler works.")
+
+
+
