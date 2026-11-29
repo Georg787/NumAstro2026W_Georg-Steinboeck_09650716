@@ -1,0 +1,117 @@
+# Exercise 1 parts A and B:
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+dt_values = [0.1,0.25,0.5,0.75]
+t_analytic=np.linspace(0,20,1000)
+
+def forward_Euler(dt):
+    t=np.arange(0, 20+dt, dt) # time array
+    y = np.full(len(t), np.nan) # dummy array for y to be calculated later
+    y[0] = 1 # assumed initital value; 1 because, exp(0) = 1
+    for i in range(len(t)-1):
+        y[i+1]=y[i]-3*dt*y[i]
+    return t, y
+
+def analytical(t_analytic):
+    return np.exp(-3*t_analytic)
+
+def backward_Euler(dt):
+    t=np.arange(0, 20+dt, dt) # time array
+    y1 = np.full(len(t), np.nan) # dummy array for y to be calculated later
+    y1[0] = 1 # assumed initital value; 1 because, exp(0) = 1
+    for i in range(len(t)-1):
+        y1[i+1] = y1[i] / (1+3*dt) # differenc to forward Euler: -3*dt*y(n) is replaced by -3*dt*y(n+1)
+    return t, y1
+
+# Four different figures
+for dt in dt_values:
+
+    t, y = forward_Euler(dt)
+    t, y1 = backward_Euler(dt)
+
+    plt.figure(figsize=(8, 5))
+
+    plt.plot(t, y1, label="Backward Euler")
+    plt.plot(t, y, label="Forward Euler")
+    plt.plot(t, analytical(t), "--",
+             label="Analytical solution")
+
+    plt.xlabel("Time")
+    plt.ylabel("y")
+    plt.title(f"Comparison Forward/Backward Euler, dt = {dt}")
+    plt.legend()
+    plt.grid()
+
+    plt.show()
+
+print("Conclusion: \nForward Euler: dt =0.1 comes close to the analytical solution; the greater the time steps the worse the result of forward Euler.")
+print("Backward Euler: Approximation is much better than with forward Euler. No oscillations at dt=0.75.")
+
+
+# Exercise 1 Part C:
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+dt_values = [0.1, 0.25, 0.5, 0.75]
+
+# Analytical solution
+def analytic_solution(t):
+    return 3 / (1 + 2*np.exp(-t))
+
+
+# Newton-Raphson method
+def newton_raphson(y_old, dt):
+    def F(z):
+        return (dt/3)*z**2 + (1-dt)*z - y_old
+    def dF(z):
+        return (2*dt/3)*z + (1-dt)
+    z=y_old
+
+    for i in range(100):
+        z_new = z - F(z)/dF(z)
+        if abs(z_new-z) < 1e-10:
+            return z_new
+        z = z_new
+
+    raise RuntimeError("Newton-Raphson did not converge")
+
+
+# Backward Euler for the nonlinear ODE
+def backward_euler(dt):
+    t=np.arange(0,20+dt,dt)
+    y = np.full(len(t), np.nan)
+    y[0] = 1
+
+    for i in range(len(t)-1):
+        y[i+1] = newton_raphson(y[i], dt)
+    return t, y
+
+
+# Plot all four step sizes
+t_analytic = np.linspace(0, 20, 1000)
+
+plt.figure(figsize=(10, 6))
+
+plt.plot(t_analytic, analytic_solution(t_analytic), "k--",
+         linewidth=2, label="Analytical solution")
+
+for dt in dt_values:
+    t, y = backward_euler(dt)
+    plt.plot(t, y, "o-", markersize=3,
+             label=f"Backward Euler, dt={dt}")
+
+plt.xlabel("Time")
+plt.ylabel("y")
+plt.title("Backward Euler")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+
+
+
+
