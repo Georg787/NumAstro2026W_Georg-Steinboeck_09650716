@@ -1,0 +1,135 @@
+# Exercise 3 Part A:
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+t_max=100
+dt=1
+t=np.arange(0, t_max+dt, dt) # time array 
+x0=1 # initial displacement is 1
+v0=0 # no motion at t=0
+k=0.2
+m=1
+
+x = np.full(len(t),np.nan)
+v_half = np.full(len(t),np.nan)
+x[0] = x0
+
+# Numerical Solution leapfrog:
+
+v_half[0] = v0 - k/m*x0*dt/2   # Initial half-step velocity
+
+for i in range(len(t)-1):
+    v_half[i+1] = v_half[i] - k/m*x[i]*dt
+    x[i+1] = x[i] + v_half[i+1]*dt
+
+# Analytical Solution:
+def spring(t):
+    x = x0*np.cos(np.sqrt(k/m)*t)+v0*np.sqrt(m/k)*np.sin(np.sqrt(k/m)*t)
+    return x
+
+x_analytic = spring(t)
+
+
+plt.figure(figsize=(10,5))
+
+plt.plot(t, x, label="Leapfrog")
+plt.plot(t, x_analytic, "--", label="Analytical solution")
+
+plt.xlabel("Time [s]")
+plt.ylabel("Displacement x [m]")
+plt.title("Spring - Leapfrog")
+plt.legend()
+plt.grid()
+plt.show()
+
+print("Leapfrog is not as accurate as Runge-Kutta because Runge-Kutta RK4 produces a fourth order error whereas leapfrog leads to a second order error.")
+print("Advantage of leapfrog: energy is preserved!")
+print("It is called leapfrog, because the variables alternate permanently and leap over each other.")
+
+
+# Exercise 3 Part B:
+
+import matplotlib.pyplot as plt
+import scipy.integrate as itg
+import numpy as np
+
+t_max=100
+dt=1
+t=np.arange(0, t_max+dt, dt) # time array 
+x0=1 # initial displacement is 1
+v0=0 # no motion at t=0
+k=0.2
+m=1
+D_crit=2*np.sqrt(k/m)
+D_values=[0.5,D_crit,1.5]
+
+def spring_Runge(t, y, D):
+    x, v = y
+    dx_dt = v
+    dv_dt = -k/m*x-D/m*v
+    return [dx_dt, dv_dt]
+
+
+# Analytical solution
+def analytical_damped(t, D):
+
+    omega0 = np.sqrt(k/m)
+    gamma = D/(2*m)
+
+    if gamma < omega0:
+
+        omega_d = np.sqrt(omega0**2-gamma**2)
+
+        x = np.exp(-gamma*t)*(x0*np.cos(omega_d*t) + (v0+gamma*x0)/omega_d * np.sin(omega_d*t))
+
+    elif np.isclose(gamma, omega0):
+
+        x = np.exp(-omega0*t)*(x0+(v0+omega0*x0)*t)
+
+    else:
+
+        r1 = -gamma+np.sqrt(gamma**2-omega0**2)
+        r2 = -gamma-np.sqrt(gamma**2-omega0**2)
+
+        A = (v0-r2*x0)/(r1-r2)
+        B = (r1*x0-v0)/(r1-r2)
+
+        x = A*np.exp(r1*t)+B*np.exp(r2*t)
+
+    return x
+
+for D in D_values:
+
+    solution = itg.solve_ivp(spring_Runge, [t[0], t[-1]], [x0, v0], args=(D,), method="RK45", t_eval=t, max_step=1)# function, t0, 
+    # Endzeit, x0, v0, Argument D, Methode, t, stepsize
+
+    x_Runge = solution.y[0]
+
+    # Analytical solution
+    x_analytical = analytical_damped(t, D)
+    
+    plt.figure(figsize=(12, 4))
+
+    plt.plot(t, x_analytical, label="Analytical solution")
+
+    plt.plot(t, x_Runge, "--", label="Runge-Kutta")
+
+    plt.title(f"Damped Oscillator, D = {D:.3f}")
+    plt.xlabel("Time [s]")
+    plt.ylabel("Displacement x [m]")
+
+    plt.legend()
+    plt.grid()
+    plt.tight_layout()
+    plt.show()
+
+print("Underdamped means, that we have an oscillation but the amlitude decreases.")
+print("Overdampted means, that there is no oscillation but equilibrium is reached slowly.")
+print("At D_crit the oscillator returns to equilibrium the quickly as possible without oscillation.")
+
+
+# Exercise 3 Part C:
+print("\nThe leapfrog calculation gives halftime steps concerning the velocity, but not the velocity related to the position to calculate the damping term.")
+print("Possible solution: Don´t use leapfrog but for example Runge Kutta 45.")
+
