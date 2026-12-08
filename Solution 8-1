@@ -1,0 +1,68 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import chi2, pearsonr
+
+mass, metall, err_metall = np.loadtxt("mmr_lg.dat", usecols=(0, 1, 3), unpack=True) # column with error mass (third column) neglected
+
+def model(x,a,b):
+    return a+b*x
+    
+Sx=np.sum(mass/err_metall**2)
+Sxx=np.sum((mass**2)/err_metall**2)
+Sy=np.sum(metall/err_metall**2)
+Sxy=np.sum(metall*mass/err_metall**2)
+S=np.sum(1/err_metall**2)
+delta=S*Sxx-Sx**2
+
+a=(Sxx*Sy-Sx*Sxy)/delta
+b=(S*Sxy-Sx*Sy)/delta
+
+chisquare=np.sum(((metall-model(mass,a,b))/err_metall)**2)
+
+cov=-Sx/delta
+r_ab=-Sx/np.sqrt(S*Sxx)
+
+#uncertainties of a and b (sigma_a)**2 and (sigma_b)**2
+err_a=np.sqrt(Sxx/delta)
+err_b=np.sqrt(S/delta)
+
+N=len(mass)
+
+freedom=N-2 # because we have two parameters
+chi_reduced=chisquare/freedom
+Q=chi2.sf(chisquare,freedom)
+
+r, p = pearsonr(mass, metall)
+
+print(f"Number of data points: {N}")
+print(f"Degrees of freedom: {freedom}")
+print(f"a = {a:.4f} +/- {err_a:.4f}")
+print(f"b = {b:.4f} +/- {err_b:.4f}")
+print(f"Chi-square = {chisquare:.4f}")
+print(f"Reduced Chi-square = {chi_reduced:.4f}")
+print(f"Cov(a,b) = {cov:.4f}")
+print(f"r_ab = {r_ab:.4f}")
+print(f"p_value = {p_value:.4f}")
+print(f"Pearson correlation coefficient = {r:.4f}")
+print(f"Pearson p-value = {p:.7f}")
+
+plt.errorbar(mass, metall, yerr=err_metall, fmt="o", label="Measurements")
+
+x_fit = np.linspace(min(mass), max(mass), 100)
+plt.plot(x_fit, model(x_fit,a,b), label="Linear fit")
+
+plt.xlabel("Mass [log]")
+plt.ylabel("Metallicity")
+plt.legend()
+plt.show()
+
+"""
+Discussion:
+The linear fit shows a positive gradient. That indicates a positive correlation between the mass of a galaxy and its metallicity.
+Goodness of fit: the value of chi-square reduced is > 1, so it indicates, that the fit is quite useful taking into regard the errors.
+Also the value for Q does not indicate, that the model is unsuitable.
+The correlation of the parameter errors (r_ab) shows, that the errors of the fit parameters are anticorrelated.
+The Pearson correlation coefficient underlines the positive correlation between mass and metallicity. So galaxies with high mass are supposed to have 
+higher metallicity. But this coefficient does not take into account the errors of the measurements. Therefore it is not the best way to evaluate the
+quality of the fit.
+"""
