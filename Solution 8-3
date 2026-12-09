@@ -1,0 +1,23 @@
+Part A:
+1.) What does each of the terms in Bayes' Theorem represent?
+p(theta) stands for the initial probability distribution for the parameter theta, which is usually known, before further observations take place (called prior).
+p(x|theta) stands for the probability distribution for observing data x at a certain parameter value theta (called likelihood; how probable are the observed data x, if theta has a certain value?).
+p(x) represents the probability distribution of the observed data independent of the parameter theta (called evidence).
+p(theta|x) stands for the result, which is the probability distribution of the parameter theta in respect to the observed data x (that means including the knowledge about the new evidence; called posterior).
+
+2.) If you had no knowledge about the probability for some event to occur, what type of distribution would you use for the prior?
+I would use a uniform distribution, because this is the simplest kind of distribution, where no event has a higher probability to occur than other events. As we have no knowledge about the initial probability, 
+this seems to be most suitable.
+
+3.) If you had new observations about the probability for some event to occur, how would you incorporate this in a Bayesian framework?
+New observations would be incorporated as new "evidence" in the Bayes inference framework (p(x)) to update the "prior".
+
+4.) What does MCMC mean? What is it?
+MCMC stands for Markov Chain Monte Carlo. It is a sampling method. Such algorithms are used to get samples from a given (difficult) probability distribution.
+
+5.) What is the main purpose of MCMC, and how is it related to Bayesian inference?
+It is a method to overcome computational difficulties in Bayesian inference (e.g. the normalization factor, because the integral to be solved can be tricky in higher dimensions).
+
+
+Part B:
+Installation of emcee, corner: done
