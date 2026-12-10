@@ -1,0 +1,21 @@
+Part A:
+
+1.) numpy.polynomial.polynomial.Polynomial.fit
+This function can be used to produce a least squares fit to the data y sampled at the independent variable x. You can choose the degree of the fitting polynomials. Errors (uncertainties of the y value) can be taken into account.
+But the function does not return uncertainties (standard errors) of the fitted coefficients, the cov covariance matrix of the fitted coefficients, the reduced chi-square value and the p-value for the goodness of fit.
+
+2.) scipy.stats.linregress
+This function returns a regression line (linear least squares regression). So it is useful for investigating linear relationships between two variables. But it does not provide a parameter for the uncertainty of y.
+It also gives the Pearson correlation coefficient, the p-value and the standard error of the slope (b) and the intercept (a).
+But it does not provide the covariance matrix of the fitted parameters, chi-square, the reduced chi-square and the p-value for the goodness of fit.
+
+3.) scipy.optimize.curve_fit
+This function returns a non linear least squares fit, where you can choose, wether to produce an exponential, a linear, a quadratic or e.g. a Gaussian fit. It can take into account uncertainties of y.
+It returns the covariance matrix of the errors, but it does not produce chi-square, the reduced chi-square, the p-value for the goodness of fit and the Pearson correlation coefficient.
+
+Part B: 
+
+
+
+
+
