@@ -42,7 +42,7 @@ print(f"Chi-square = {chisquare:.4f}")
 print(f"Reduced Chi-square = {chi_reduced:.4f}")
 print(f"Cov(a,b) = {cov:.4f}")
 print(f"r_ab = {r_ab:.4f}")
-print(f"p_value = {p_value:.4f}")
+print(f"Q: {Q:.4f}")
 print(f"Pearson correlation coefficient = {r:.4f}")
 print(f"Pearson p-value = {p:.7f}")
 
