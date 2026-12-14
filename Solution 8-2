@@ -15,7 +15,128 @@ It returns the covariance matrix of the errors, but it does not produce chi-squa
 
 Part B: 
 
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.stats import linregress
+from scipy.optimize import curve_fit
+from numpy.polynomial.polynomial import Polynomial
+
+mass, metall, err_mass, err_metall = np.loadtxt("mmr_lg.dat", unpack=True) 
+
+def model(x, a, b):
+    return a+b*x
+
+# Polynomial fit
+p1 = Polynomial.fit(mass, metall, deg=1, w=1/err_metall)
+
+coeff = p1.convert().coef # Convert to the conventional polynomial basis
+
+a_poly = coeff[0]
+b_poly = coeff[1]
+
+print("Polynomial Fit:")
+print(f"a: {a_poly:.4f}")
+print(f"b: {b_poly:.4f}")
+print(f"Fit: {a_poly:.4f}+{b_poly:.4f}*x")
+print("Fit equals exactly the straight line fit from exercise 1.\n")
+
+# Linear Regression
+linfit = linregress(mass, metall)
+
+print("Linear Regression:")
+print(f"b: {linfit.slope:.4f}")
+print(f"a: {linfit.intercept:.4f}")
+print(f"Correlation coefficient: {linfit.rvalue:.4f}")
+print(f"P-value: {linfit.pvalue:.4f}")
+print(f"b error: {linfit.stderr:.4f}")
+print(f"a error: {linfit.intercept_stderr:.4f}")
+print(f"Fit: {linfit.intercept:.4f}+{linfit.slope:.4f}*x")
+print("This fit has a slope that is slightly more flat than the polynomial fit and to the straight line fit. This is because\nit does not take into account measurement uncertainties.\n")
+
+#Curve fit
+popt, pcov = curve_fit(model, mass, metall, sigma=err_metall, absolute_sigma=True)
+
+a_curve, b_curve = popt
+
+perr = np.sqrt(np.diag(pcov))
+
+print("Curve Fit:")
+print(f"a: {a_curve:.4f}")
+print(f"b: {b_curve:.4f}")
+print("Parameter errors:",  perr)
+print("Covariance matrix:")
+print(pcov)
+print(f"Fit: {a_curve:.4f}+{b_curve:.4f}*x")
+print("This fit again equals the plynomial and the straight line fit.\n")
+
+# Plot
+plt.errorbar(mass, metall, yerr=err_metall, fmt="o", label="Measurements")
+
+x_fit = np.linspace(min(mass), max(mass), 100)
+plt.plot(x_fit, model(x_fit,a_poly,b_poly), label="Polynomial fit")
+plt.plot(x_fit, model(x_fit,linfit.intercept,linfit.slope), label="Linear regression fit")
+plt.plot(x_fit, model(x_fit,a_curve,b_curve), "--", label="Curve fit")
+
+plt.xlabel("Mass [log]")
+plt.ylabel("Metallicity")
+plt.legend()
+plt.show()
 
 
+Part C:
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.stats import linregress
+from scipy.optimize import curve_fit
+from numpy.polynomial.polynomial import Polynomial
+from scipy.stats import chi2, pearsonr
+
+mass, metall, err_mass, err_metall = np.loadtxt("mmr_lg.dat", unpack=True) 
+
+def model(x, a, b,c):
+    return a+b*x+c*x**2 # parabolic function; curve fit seems to be the most appropriate fit for this task because it takes into account 
+                        # measurement uncertainties and it allows us to define the model ourselves. Furthermore it gives out the cov matrix.
+
+popt, pcov = curve_fit(model, mass, metall, sigma=err_metall, absolute_sigma=True)
+
+a_curve, b_curve, c_curve = popt
+
+perr = np.sqrt(np.diag(pcov))
+
+chisquare=np.sum(((metall-model(mass,a_curve,b_curve,c_curve))/err_metall)**2)
+N=len(mass)
+freedom=N-3 # because we have three parameters
+chi_reduced=chisquare/freedom
+Q=chi2.sf(chisquare,freedom)
+correlation_matrix = pcov / np.outer(perr, perr)
+
+print("Parabolic Curve Fit:")
+print(f"a: {a_curve:.4f} +/- {perr[0]:.4f}")
+print(f"b: {b_curve:.4f} +/- {perr[1]:.4f}")
+print(f"c: {c_curve:.4f} +/- {perr[2]:.4f}")
+print("Covariance matrix:\n", pcov)
+print(f"Fit: {a_curve:.4f}+{b_curve:.4f}*x+{c_curve:.4f}*x**2")
+print("Degrees of freedom:", freedom)
+print(f"Chi-square: {chisquare:.4f}")
+print(f"Reduced chi-square: {chi_reduced:.4f}")
+print(f"Q = {Q:.4f}")
+print("Correlation matrix:\n", correlation_matrix)
+
+# Plot
+plt.errorbar(mass, metall, yerr=err_metall, fmt="o", label="Measurements")
+
+x_fit = np.linspace(min(mass), max(mass), 100)
+plt.plot(x_fit, model(x_fit,a_curve,b_curve,c_curve), "--", label="Curve fit")
+
+plt.xlabel("Mass [log]")
+plt.ylabel("Metallicity")
+plt.legend()
+plt.show()
+
+print("Discussion:\nThe reduced chi-square decreases with the parabolic fit and is closer to 1 than for the straight-line fit.")
+print("This indicates that the parabolic model describes the measurements quite well, at least better than the straight line fit.")
+print("The goodness-of-fit Q value increases from 0.2779 to 0.4848.")
+print("The correlation matrix shows a strong correlation between the parameters. But the uncertainties of the three fitting parameters are quite large.")
 
 
